@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Thiệp 8/3 ✨</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #ffeaf4, #ff99c8 40%, #ff5f6d 80%);
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* --- CARD STAGE --- */
+    .card-wrapper {
+      perspective: 1400px;
+    }
+
+    .card {
+      width: min(440px, 90vw);
+      height: min(356px, 60vh);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fff0f7, #ffe5f2);
+      color: #ff2f67;
+      box-shadow:
+        0 24px 60px rgba(255, 0, 128, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.6);
+      padding: 26px 30px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: floatCard 4s ease-in-out infinite;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 10% 0, rgba(255, 0, 204, 0.2), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(255, 223, 0, 0.35), transparent 55%);
+      opacity: 0.9;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .card-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card-subtitle {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .card-heart {
+      width: 72px;
+      height: 72px;
+      background: radial-gradient(circle at 30% 30%, #ffeaf4, #ff2f67);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 35px rgba(255, 0, 128, 0.55);
+      transform: rotate(-8deg);
+    }
+
+    .card-heart-shape {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+
+    .card-heart-shape::before,
+    .card-heart-shape::after {
+      content: "";
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .card-heart-shape::before {
+      left: -17px;
+      top: -2px;
+    }
+
+    .card-heart-shape::after {
+      top: -17px;
+      left: -2px;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      margin-top: 4px;
+    }
+
+    .card-message-main {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .card-message-sub {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #d61f53;
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 22px;
+      font-size: 0.9rem;
+      color: #c01a4b;
+    }
+
+    .card-open-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      color: #ff2f67;
+      font-weight: 600;
+      box-shadow: 0 8px 18px rgba(255, 0, 128, 0.25);
+      animation: pulseHint 1.4s ease-in-out infinite;
+      white-space: nowrap;
+    }
+
+    .card-open-hint-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff2f67;
+    }
+
+    .card-note {
+      opacity: 0.8;
+    }
+
+    @keyframes floatCard {
+      0% {
+        transform: translateY(0) rotateX(0deg) rotateY(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotateX(5deg) rotateY(-4deg);
+      }
+      100% {
+        transform: translateY(0) rotateX(0deg) rotateY(0deg);
+      }
+    }
+
+    @keyframes pulseHint {
+      0%, 100% {
+        transform: translateY(0);
+        box-shadow: 0 8px 18px rgba(255, 0, 128, 0.25);
+      }
+      50% {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(255, 0, 128, 0.45);
+      }
+    }
+
+    .card-caption {
+      margin-top: 20px;
+      font-size: 0.95rem;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    /* --- HEART TEXT STAGE --- */
+    #heartCanvas {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    .heart-text-title {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    }
+
+    .heart-text-sub {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.02rem;
+      text-align: center;
+      width: 100%;
+      padding: 0 16px;
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* --- GLOBE STAGE --- */
+    .hearts-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .heart-bg {
+      position: absolute;
+      font-size: clamp(1.5rem, 4vw, 3rem);
+      opacity: 0.3;
+      animation: floatHeart 6s ease-in-out infinite;
+    }
+
+    .heart-1 { top: 10%; left: 10%; animation-delay: 0s; }
+    .heart-2 { top: 20%; right: 15%; animation-delay: 0.5s; }
+    .heart-3 { top: 70%; left: 8%; animation-delay: 1s; }
+    .heart-4 { top: 80%; right: 12%; animation-delay: 1.5s; }
+    .heart-5 { top: 40%; left: 5%; animation-delay: 2s; }
+    .heart-6 { top: 50%; right: 8%; animation-delay: 2.5s; }
+    .heart-7 { top: 15%; left: 45%; animation-delay: 3s; }
+    .heart-8 { top: 85%; left: 40%; animation-delay: 3.5s; }
+
+    @keyframes floatHeart {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+        opacity: 0.3;
+      }
+      25% {
+        transform: translateY(-10px) rotate(5deg);
+        opacity: 0.5;
+      }
+      50% {
+        transform: translateY(5px) rotate(-3deg);
+        opacity: 0.4;
+      }
+      75% {
+        transform: translateY(-5px) rotate(3deg);
+        opacity: 0.6;
+      }
+    }
+
+    .globe-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 70px;
+      perspective: 1400px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .globe {
+      width: min(360px, 68vw);
+      aspect-ratio: 1 / 1;
+      position: relative;
+      cursor: pointer;
+      animation: globeFloat 4.5s ease-in-out infinite;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      background: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    .globe-inner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      transform-origin: center center;
+      filter: saturate(1.15) contrast(1.05);
+    }
+
+    .globe-tile {
+      position: absolute;
+      background-size: cover;
+      background-position: center;
+      backface-visibility: hidden;
+      transform-origin: center center;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .globe-hint {
+      font-size: 1.05rem;
+      text-align: center;
+      max-width: 440px;
+      padding: 0 16px;
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .globe-cta {
+      margin-top: 4px;
+      font-size: 0.98rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(0, 0, 0, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+
+    .globe-cta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffdf00;
+      box-shadow: 0 0 10px rgba(255, 223, 0, 0.9);
+    }
+
+    @keyframes globeFloat {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-18px) scale(1.03);
+      }
+    }
+
+    @keyframes globeSpin {
+      from {
+        transform: rotateX(18deg) rotateY(0deg);
+      }
+      to {
+        transform: rotateX(18deg) rotateY(360deg);
+      }
+    }
+
+    /* --- GALLERY STAGE --- */
+    .gallery-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 32px 18px 22px;
+      gap: 16px;
+      background: radial-gradient(circle at top, rgba(255, 234, 244, 0.6), rgba(0, 0, 0, 0.78));
+      backdrop-filter: blur(12px);
+    }
+
+    .gallery-photo-frame {
+      position: relative;
+      width: min(900px, 96vw);
+      height: min(520px, 63vh);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 28px 65px rgba(0, 0, 0, 0.85);
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.4), transparent 55%);
+    }
+
+    .gallery-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.8s ease, transform 9s ease-out;
+      opacity: 0;
+      transform: scale(1.06);
+    }
+
+    .gallery-photo-frame img.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .gallery-caption {
+      font-size: 1rem;
+      text-align: center;
+      max-width: 640px;
+      opacity: 0.95;
+    }
+
+    .gallery-meta {
+      font-size: 0.88rem;
+      margin-top: 4px;
+      opacity: 0.75;
+    }
+
+    /* --- RESPONSIVE TWEAKS --- */
+    @media (max-width: 600px) {
+      .card-message-main {
+        font-size: 1.05rem;
+      }
+      .card-message-sub {
+        font-size: 0.9rem;
+      }
+      .card {
+        padding: 20px 20px;
+      }
+      .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .heart-text-title {
+        top: 30px;
+      }
+      .heart-text-sub {
+        bottom: 30px;
+        font-size: 0.95rem;
+      }
+      .gallery-wrapper {
+        padding: 24px 12px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- STAGE 1: THIỆP MỞ ĐẦU -->
+  <section id="stage-card" class="stage active">
+    <div class="card-wrapper">
+      <div class="card" id="openCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Happy Women's Day</div>
+            <div class="card-subtitle">Chúc mừng 8/3 đến người con gái đặc biệt 💖</div>
+          </div>
+          <div class="card-heart">
+            <div class="card-heart-shape"></div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-message-main">
+            Mong mọi điều dịu dàng nhất trên thế giới này đều thuộc về em.
+          </div>
+          <div class="card-message-sub">
+            Hôm nay hãy tạm gác lại muộn phiền, mỉm cười thật tươi và đón nhận mọi yêu thương dành riêng cho em.
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="card-note">Nhấn vào thiệp để mở hành tinh yêu thương ✨</div>
+          <div class="card-open-hint">
+            <span class="card-open-hint-dot"></span>
+            <span>Mở thiệp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: TRÁI TIM GHÉP THÀNH CHỮ -->
+  <section id="stage-hearts" class="stage">
+    <canvas id="heartCanvas"></canvas>
+    <div class="heart-text-title">CHÚC MỪNG 8/3</div>
+    <div class="heart-text-sub">
+      Chúc em luôn xinh đẹp, rạng rỡ và được yêu thương mỗi ngày.
+    </div>
+  </section>
+
+  <!-- STAGE 3: ẢNH GHÉP THÀNH ĐỊA CẦU -->
+  <section id="stage-globe" class="stage">
+    <!-- Trái tim nền -->
+    <div class="hearts-background">
+      <div class="heart-bg heart-1">❤️</div>
+      <div class="heart-bg heart-2">💕</div>
+      <div class="heart-bg heart-3">💖</div>
+      <div class="heart-bg heart-4">💗</div>
+      <div class="heart-bg heart-5">💝</div>
+      <div class="heart-bg heart-6">❤️</div>
+      <div class="heart-bg heart-7">💕</div>
+      <div class="heart-bg heart-8">💖</div>
+    </div>
+    
+    <div class="globe-container">
+      <div class="globe" id="globe">
+        <div class="globe-inner" id="globeInner"></div>
+      </div>
+      <div class="globe-hint">
+        Mỗi tấm ảnh là một kỷ niệm nhỏ, hãy luôn vui tươi như những tấm ảnh này nhé!!!❤️
+      </div>
+      <!-- <button class="globe-cta" id="openGalleryFromGlobe">
+        <span class="globe-cta-dot"></span>
+        <span>Xem toàn bộ hành tinh ký ức</span>
+      </button> -->
+    </div>
+  </section>
+
+  <!-- STAGE 4: ALBUM ẢNH TỰ CHẠY -->
+  <section id="stage-gallery" class="stage">
+    <div class="gallery-wrapper">
+      <div class="gallery-photo-frame">
+        <img id="galleryImage" alt="Kỷ niệm đẹp" />
+      </div>
+      <div class="gallery-caption" id="galleryCaption">
+        Những khoảnh khắc xinh đẹp nhất được gom lại để nhắc rằng: em luôn là điều tuyệt vời trong thế giới này.
+      </div>
+      <div class="gallery-meta" id="galleryMeta"></div>
+    </div>
+  </section>
+
+  <script>
+    // --- CẤU HÌNH ẢNH: sửa đường dẫn ảnh tại đây ---
+    const imageData = [
+      { src: "image/T1.jpg", caption: "Khoảnh khắc dịu dàng." },
+      { src: "image/T2.jpg", caption: "Nụ cười rực rỡ." },
+      { src: "image/T3.jpg", caption: "Những ngày bình yên." },
+      { src: "image/T4.jpg", caption: "Hạnh phúc thật gần." },
+      { src: "image/T5.jpg", caption: "Khoảnh khắc không thể quên." },
+      { src: "image/T6.jpg", caption: "Thế giới này cần em." },
+      { src: "image/T7.jpg", caption: "Những bước chân tuổi trẻ." },
+      { src: "image/T8.jpg", caption: "Ánh mắt nói thay lời." },
+      { src: "image/T9.jpg", caption: "Khoảnh khắc dịu dàng." },
+      { src: "image/T11.jpg", caption: "Nụ cười rực rỡ." },
+      { src: "image/T13.jpg", caption: "Những ngày bình yên." },
+      { src: "image/T15.jpg", caption: "Hạnh phúc thật gần." },
+      { src: "image/T16.jpg", caption: "Khoảnh khắc không thể quên." },
+      { src: "image/T12.jpg", caption: "Thế giới này cần em." },
+      { src: "image/T14.jpg", caption: "Những bước chân tuổi trẻ." },
+      { src: "image/T10.jpg", caption: "Ánh mắt nói thay lời." }
+    ];
+
+    // --- QUẢN LÝ CÁC MÀN / STAGE ---
+    function showStage(id) {
+      document.querySelectorAll(".stage").forEach((el) => {
+        el.classList.toggle("active", el.id === id);
+      });
+    }
+
+    // --- STAGE 1: MỞ THIỆP → CHUYỂN SANG TRÁI TIM ---
+    const openCard = document.getElementById("openCard");
+    let heartsStarted = false;
+    openCard.addEventListener("click", () => {
+      if (heartsStarted) return;
+      heartsStarted = true;
+      showStage("stage-hearts");
+      startHeartTextAnimation();
+    });
+
+    // --- STAGE 2: TRÁI TIM GHÉP CHỮ TRÊN CANVAS ---
+    let heartCanvas, heartCtx, heartParticles = [];
+    let heartPhase = "float"; // "float" → "gather" → "hold" → "explode"
+    let heartPhaseStart = 0;
+    let explodePrepared = false;
+
+    function resizeHeartCanvas() {
+      if (!heartCanvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      heartCanvas.width = window.innerWidth * dpr;
+      heartCanvas.height = window.innerHeight * dpr;
+      heartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createHeartParticlesFromText() {
+      const offCanvas = document.createElement("canvas");
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      offCanvas.width = width;
+      offCanvas.height = height;
+      const offCtx = offCanvas.getContext("2d");
+
+      const text = "CHÚC MỪNG 8/3";
+      const text2 = "LE ANH THU";
+      const fontSize = Math.min(width * 0.12, height * 0.08, 100);
+      offCtx.fillStyle = "#000";
+      offCtx.textAlign = "center";
+      offCtx.textBaseline = "middle";
+      offCtx.font = `bold ${fontSize}px "Segoe UI", system-ui, sans-serif`;
+      offCtx.fillText(text, width / 2, height / 2 - fontSize * 0.3);
+      offCtx.font = `800 ${fontSize * 0.7}px "Segoe UI", system-ui, sans-serif`;
+      offCtx.fillText(text2, width / 2, height / 2 + fontSize * 0.5);
+
+      const imageDataPixels = offCtx.getImageData(0, 0, width, height).data;
+      const gap = Math.round(Math.max(4, Math.min(width / 150, height / 100)));
+      heartParticles = [];
+
+      // Trái tim tạo chữ
+      for (let y = 0; y < height; y += gap) {
+        for (let x = 0; x < width; x += gap) {
+          const idx = (y * width + x) * 4 + 3;
+          if (imageDataPixels[idx] > 140 && Math.random() < 0.9) {
+            heartParticles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              tx: x + (Math.random() - 0.5) * 4,
+              ty: y + (Math.random() - 0.5) * 4,
+              vx: (Math.random() - 0.5) * 0.8,
+              vy: (Math.random() - 0.5) * 0.8,
+              size: Math.max(3, Math.min(width / 100, height / 80, 8)) + Math.random() * 3,
+              alpha: 0.3 + Math.random() * 0.7,
+              explodeAngle: 0,
+              explodeSpeed: 0,
+              isText: true
+            });
+          }
+        }
+      }
+
+      // Thêm nhiều trái tim bay rải rác trên màn hình (120–180 trái tim)
+      const extraCount = Math.min(180, Math.floor((width * height) / 8000));
+      for (let i = 0; i < extraCount; i++) {
+        heartParticles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          tx: 0,
+          ty: 0,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: (Math.random() - 0.5) * 1.2 - 0.3,
+          size: 5 + Math.random() * 6,
+          alpha: 0.4 + Math.random() * 0.5,
+          explodeAngle: 0,
+          explodeSpeed: 0,
+          isText: false
+        });
+      }
+    }
+
+    function drawHeartShape(ctx, x, y, size, color, alpha) {
+      const s = size;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -s);
+      ctx.arc(-s / 2, -s, s / 2, 0, Math.PI, true);
+      ctx.arc(0, -s / 2 - s / 2, s / 2, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function updateHearts(delta) {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const t = performance.now();
+
+      if (heartPhase === "float") {
+        heartParticles.forEach((p) => {
+          p.x += p.vx * (delta / 12);
+          p.y += p.vy * (delta / 12);
+          p.vx += (Math.random() - 0.5) * 0.15;
+          p.vy += (Math.random() - 0.5) * 0.15 - 0.02;
+          p.vx = Math.max(-1.5, Math.min(1.5, p.vx * 0.98));
+          p.vy = Math.max(-1.5, Math.min(1.5, p.vy * 0.98));
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+          p.x = Math.max(0, Math.min(width, p.x));
+          p.y = Math.max(0, Math.min(height, p.y));
+        });
+        if (t - heartPhaseStart > 4500) {
+          heartPhase = "gather";
+          heartPhaseStart = t;
+        }
+      } else if (heartPhase === "gather") {
+        heartParticles.forEach((p) => {
+          if (p.isText) {
+            const dx = p.tx - p.x;
+            const dy = p.ty - p.y;
+            p.vx += dx * 0.008;
+            p.vy += dy * 0.008;
+            p.vx *= 0.88;
+            p.vy *= 0.88;
+            p.x += p.vx * delta * 0.0012;
+            p.y += p.vy * delta * 0.0012;
+            p.alpha = Math.min(1, p.alpha + delta * 0.0025);
+          } else {
+            p.alpha -= delta * 0.0008;
+            p.x += p.vx * (delta / 15);
+            p.y += p.vy * (delta / 15);
+            p.vx *= 0.97;
+            p.vy *= 0.97;
+          }
+        });
+        if (t - heartPhaseStart > 5200) {
+          heartPhase = "hold";
+          heartPhaseStart = t;
+        }
+      } else if (heartPhase === "hold") {
+        heartParticles.forEach((p) => {
+          p.x += (p.tx - p.x) * 0.08;
+          p.y += (p.ty - p.y) * 0.08;
+          p.alpha = Math.min(1, p.alpha + delta * 0.0015);
+        });
+        if (t - heartPhaseStart > 3200) {
+          heartPhase = "explode";
+          heartPhaseStart = t;
+        }
+      } else if (heartPhase === "explode") {
+        if (!explodePrepared) {
+          heartParticles.forEach((p) => {
+            const cx = width / 2;
+            const cy = height / 2;
+            const angle = Math.atan2(p.y - cy, p.x - cx) + (Math.random() - 0.5) * 0.9;
+            const speed = 1.2 + Math.random() * 2.6;
+            p.explodeAngle = angle;
+            p.explodeSpeed = speed;
+          });
+          explodePrepared = true;
+        }
+        heartParticles.forEach((p) => {
+          p.vx = Math.cos(p.explodeAngle) * p.explodeSpeed;
+          p.vy = Math.sin(p.explodeAngle) * p.explodeSpeed + 0.02 * (delta / 16);
+          p.x += p.vx * (delta / 10);
+          p.y += p.vy * (delta / 10);
+          p.alpha -= delta * 0.0016;
+        });
+
+        if (t - heartPhaseStart > 3200) {
+          startGlobeStage();
+        }
+      }
+    }
+
+    function renderHearts() {
+      if (!heartCtx) return;
+      heartCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const p of heartParticles) {
+        if (p.alpha > 0) {
+          drawHeartShape(heartCtx, p.x, p.y, p.size, "#ff2f67", p.alpha);
+        }
+      }
+    }
+
+    let lastFrameTime = performance.now();
+    let heartAnimRunning = false;
+
+    function heartLoop(now) {
+      if (!heartAnimRunning) return;
+      const delta = now - lastFrameTime;
+      lastFrameTime = now;
+      updateHearts(delta);
+      renderHearts();
+      requestAnimationFrame(heartLoop);
+    }
+
+    function startHeartTextAnimation() {
+      heartCanvas = document.getElementById("heartCanvas");
+      heartCtx = heartCanvas.getContext("2d");
+      resizeHeartCanvas();
+      createHeartParticlesFromText();
+      heartPhase = "float";
+      heartPhaseStart = performance.now();
+      explodePrepared = false;
+      heartAnimRunning = true;
+      lastFrameTime = performance.now();
+      requestAnimationFrame(heartLoop);
+    }
+
+    window.addEventListener("resize", () => {
+      if (!heartCanvas) return;
+      resizeHeartCanvas();
+      createHeartParticlesFromText();
+    });
+
+    // --- STAGE 3: ẢNH GHÉP THÀNH ĐỊA CẦU ---
+    const globeInner = document.getElementById("globeInner");
+    const globe = document.getElementById("globe");
+    const openGalleryFromGlobe = document.getElementById("openGalleryFromGlobe");
+
+    let globeTilesData = [];
+    let globeOrbitRunning = false;
+    let globeOrbitLastTime = 0;
+
+    function buildGlobeTiles() {
+      globeInner.innerHTML = "";
+      globeTilesData = [];
+
+      const size = globe.clientWidth || 360;
+      const radius = size * 0.5;
+      const latBands = 10;
+      const lonBands = 20;
+      let index = 0;
+
+      for (let lat = 0; lat < latBands; lat++) {
+        const v = lat / (latBands - 1);
+        const latAngle = (v - 0.5) * Math.PI; // -pi/2 -> pi/2
+
+        const tileHeight = (Math.PI * radius) / latBands * 1.2;
+        const tileWidth = (2 * Math.PI * radius) / lonBands * 1.2;
+
+        for (let lon = 0; lon < lonBands; lon++) {
+          const u = lon / lonBands;
+          const lonAngle = u * Math.PI * 2;
+
+          const data = imageData[index++ % imageData.length];
+          const tile = document.createElement("div");
+          tile.className = "globe-tile";
+          tile.style.backgroundImage = `url('${data.src}')`;
+
+          tile.style.width = `${tileWidth}px`;
+          tile.style.height = `${tileHeight}px`;
+
+          globeInner.appendChild(tile);
+
+          globeTilesData.push({
+            el: tile,
+            latAngle,
+            lonAngle,
+            radius
+          });
+        }
+      }
+
+      globeInner.style.transform = `rotateX(${18 * Math.PI / 180}rad)`;
+
+      if (!globeOrbitRunning) {
+        globeOrbitRunning = true;
+        globeOrbitLastTime = performance.now();
+        requestAnimationFrame(globeOrbitLoop);
+      }
+    }
+
+    function globeOrbitLoop(now) {
+      if (!globeOrbitRunning) return;
+      const delta = now - globeOrbitLastTime;
+      globeOrbitLastTime = now;
+
+      const speed = 0.0003; // radian per millisecond (quay chậm hơn)
+
+      for (const tileData of globeTilesData) {
+        const currentLon = tileData.lonAngle + now * speed;
+        tileData.el.style.transform = `
+          rotateY(${currentLon}rad)
+          rotateX(${tileData.latAngle}rad)
+          translateZ(${tileData.radius}px)
+        `;
+      }
+
+      requestAnimationFrame(globeOrbitLoop);
+    }
+
+    function startGlobeStage() {
+      if (!document.getElementById("stage-globe").classList.contains("active")) {
+        buildGlobeTiles();
+        showStage("stage-globe");
+      }
+    }
+
+    globe.addEventListener("click", () => {
+      startGalleryStage();
+    });
+    openGalleryFromGlobe.addEventListener("click", () => {
+      startGalleryStage();
+    });
+
+    // --- STAGE 4: ALBUM TỰ ĐỘNG CHẠY ---
+    const galleryImage = document.getElementById("galleryImage");
+    const galleryCaption = document.getElementById("galleryCaption");
+    const galleryMeta = document.getElementById("galleryMeta");
+    let galleryIndex = 0;
+    let galleryTimer = null;
+
+    function showGalleryImage(index) {
+      const data = imageData[index % imageData.length];
+      galleryImage.classList.remove("visible");
+      void galleryImage.offsetWidth;
+      galleryImage.src = data.src;
+      galleryImage.onload = () => {
+        galleryImage.classList.add("visible");
+      };
+      galleryCaption.textContent = data.caption;
+      galleryMeta.textContent = `Ảnh ${index + 1} / ${imageData.length}`;
+    }
+
+    function startGalleryStage() {
+      showStage("stage-gallery");
+      if (galleryTimer) {
+        clearInterval(galleryTimer);
+      }
+      galleryIndex = 0;
+      showGalleryImage(galleryIndex);
+      galleryTimer = setInterval(() => {
+        galleryIndex = (galleryIndex + 1) % imageData.length;
+        showGalleryImage(galleryIndex);
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
